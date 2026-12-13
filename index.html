@@ -510,6 +510,8 @@
     [140,170,20,.30],[178,154,25,.38],[219,149,25,.46],[258,161,22,.34],[287,177,16,.42]
   ];
   let uid = 0;
+  // handle colour: empty glass -> beer amber as the mug fills
+  const handleFill = p => { const k = Math.min(1, Math.max(0, p * 1.15)); const a = [0xFB, 0xF4, 0xE2], b = [0xF3, 0xB7, 0x5A]; return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',') + ')'; };
   function Mug(svg) {
     const p = 'm' + (++uid);
     svg.innerHTML = `
@@ -521,7 +523,7 @@
         <path fill="var(--mint)" d="M150,414 C200,411 300,402 358,410 C374,418 365,432 336,436 C282,443 214,441 176,431 C160,427 150,421 150,414 Z"/>
         <g transform="translate(4 3)">
           <path d="M133,176 C129,250 131,336 142,398 C182,409 234,410 273,401 C283,330 285,250 279,170 Z" fill="#FFF8E6" opacity=".55"/>
-          <path fill="#F3B75A" fill-rule="evenodd" d="M282,206 C320,200 348,208 352,236 C358,282 354,320 341,342 C327,358 299,360 279,354 Z M284,236 C303,231 322,236 324,252 C328,282 324,306 316,320 C306,330 292,330 282,328 Z"/>
+          <path class="mhandle" fill="#FBF4E2" fill-rule="evenodd" d="M282,206 C320,200 348,208 352,236 C358,282 354,320 341,342 C327,358 299,360 279,354 Z M284,236 C303,231 322,236 324,252 C328,282 324,306 316,320 C306,330 292,330 282,328 Z"/>
           <path d="M336,250 C340,280 338,310 330,332" stroke="var(--mint)" stroke-width="7" fill="none" stroke-linecap="round"/>
         </g>
         <path d="M128,180 C170,166 240,162 284,172" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" filter="url(#sdry)"/>
@@ -580,7 +582,7 @@
     const head = HEAD.map(([cx, cy, r, d], i) => ({ cx, cy, r, d, ph: i * 1.7, ink: mk(q('.hInk')), mint: mk(q('.hMint')), fill: mk(q('.hFill')) }));
     const bubbles = Array.from({ length: 10 }, () => ({ c: mk(q('.bub'), { r: 1.6 + Math.random() * 2.4 }), x0: 145 + Math.random() * 125, y: 300 + Math.random() * 100, v: 18 + Math.random() * 30, ph: Math.random() * 6 }));
     const st = { level: 0, cur: 0, fa: 0, faCur: 0, slosh: 0 };
-    const el = { lq: q('.lq'), lqc: q('.lqc'), fm: q('.fm'), fl: q('.fl'), sw: q('.sw'), face: q('.mface'), drip: q('.mdrip') };
+    const el = { lq: q('.lq'), lqc: q('.lqc'), fm: q('.fm'), fl: q('.fl'), sw: q('.sw'), face: q('.mface'), drip: q('.mdrip'), hd: q('.mhandle') };
 
     function render(t, dt) {
       const prev = st.cur;
@@ -588,6 +590,7 @@
       st.slosh = Math.min(1, st.slosh * Math.exp(-dt * 1.6) + Math.abs(st.cur - prev) * 4);
       const p = st.cur;
       const level = lerp(410, 206, p);
+      el.hd.setAttribute('fill', handleFill(p));
       const amp = .7 + 3.5 * st.slosh;
       const surf = x => level + amp * (Math.sin(x * .07 + t * 5.1) * .6 + Math.sin(x * .13 - t * 7.3) * .4);
       let top = '', foam = '', line = '';
