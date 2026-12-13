@@ -76,7 +76,8 @@
   .kicker{font-family:var(--hand);font-size:30px;color:var(--beer-dark)}
   .hero h1{font-family:var(--hand);font-size:clamp(70px,10vw,150px);line-height:.82;margin:8px 0 22px;letter-spacing:-.005em}
   .hero h1 .u{position:relative;display:inline-block}
-  .hero h1 .u svg{position:absolute;left:-2%;bottom:-6px;width:104%;height:22px;overflow:visible}
+  .hero h1 .u svg{position:absolute;left:1%;bottom:-4px;width:98%;height:20px;overflow:visible}
+  .hero h1 .dot{margin-left:-.07em}
   .hero p{font-size:20px;max-width:500px}
   .hero .cta{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:28px}
   .tel{font-family:var(--hand);font-size:34px;text-decoration:none;border-bottom:3px solid var(--ink)}
@@ -251,7 +252,7 @@
   <div class="wrap">
     <div>
       <div class="kicker">Hospoda a pivotéka na Vršavě · Zlín</div>
-      <h1>Na jedno.<br>Nebo <span class="u">na sud.<svg viewBox="0 0 300 22" preserveAspectRatio="none"><path d="M4,14 C60,4 150,20 296,8" fill="none" stroke="var(--mint)" stroke-width="9" stroke-linecap="round" filter="url(#rough)"/></svg></span></h1>
+      <h1>Na jedno.<br>Nebo <span class="u">na sud<svg viewBox="0 0 300 22" preserveAspectRatio="none"><path d="M6,13 C70,6 170,17 294,9" fill="none" stroke="var(--mint)" stroke-width="9" stroke-linecap="round" filter="url(#rough)"/></svg></span><span class="dot">.</span></h1>
       <p>Točené pivo v hospodě, lahvové z lednic v pivotéce a sudy na oslavu nebo chatu. Stůl si zamluvíte tady, na tři kliknutí.</p>
       <div class="cta">
         <a class="btn" href="#rezervace">Zamluvit stůl</a>
@@ -403,15 +404,19 @@
 <!-- ======================= SUDY ======================= -->
 <section class="kegs" id="sudy">
   <div class="wrap">
-    <svg viewBox="0 0 220 240" aria-hidden="true">
+    <svg viewBox="0 0 240 256" aria-hidden="true">
       <g data-boil stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M66,222 C100,212 190,212 206,220 C214,232 190,240 140,240 C96,240 70,236 66,222 Z" fill="var(--mint)" stroke="none"/>
-        <path d="M44,40 C32,90 32,150 44,212 L176,212 C188,150 188,90 176,40 Z" fill="#D6DCD5"/>
-        <path d="M38,82 L182,82 M38,170 L182,170" fill="none"/>
-        <path d="M60,96 C56,120 56,140 60,160" stroke="#FFFDF5" stroke-width="9" fill="none"/>
-        <ellipse cx="110" cy="40" rx="66" ry="14" fill="var(--foam)"/>
-        <rect x="94" y="16" width="32" height="22" rx="5" fill="var(--beer)"/>
-        <path d="M126,26 L150,26" />
+        <path d="M70,236 C118,229 200,224 236,231 C250,239 240,251 212,253 C160,257 108,255 82,247 C70,243 66,240 70,236 Z" fill="var(--mint)" stroke="none"/>
+        <path d="M50,58 C40,110 40,170 50,220 L182,220 C192,170 192,110 182,58 Z" fill="#D9DED7"/>
+        <path d="M168,76 C174,118 174,164 168,206" stroke="var(--mint)" stroke-width="10" fill="none"/>
+        <path d="M66,82 C61,118 61,158 66,196" stroke="#FFFDF5" stroke-width="9" fill="none"/>
+        <path d="M44,106 C92,115 140,115 188,106 M44,174 C92,183 140,183 188,174" fill="none"/>
+        <path d="M52,214 C50,224 50,232 54,240 C94,246 138,246 178,240 C182,232 182,224 180,214 C138,222 94,222 52,214 Z" fill="#C5CCC4"/>
+        <rect x="102" y="4" width="28" height="26" rx="5" fill="var(--beer)"/>
+        <path d="M130,13 L156,6"/>
+        <path d="M54,62 C50,50 50,38 54,26 C94,18 138,18 178,26 C182,38 182,50 178,62 C138,70 94,70 54,62 Z" fill="#C5CCC4"/>
+        <rect x="72" y="35" width="28" height="13" rx="6.5" fill="var(--paper)" stroke-width="5"/>
+        <rect x="132" y="35" width="28" height="13" rx="6.5" fill="var(--paper)" stroke-width="5"/>
       </g>
     </svg>
     <div>
@@ -511,7 +516,7 @@
         <clipPath id="${p}lq"><path class="lqc"/></clipPath>
       </defs>
       <g data-boil>
-        <path fill="var(--mint)" d="M136,420 C184,404 292,402 334,414 C350,428 322,448 262,448 C204,450 148,442 136,420 Z"/>
+        <path fill="var(--mint)" d="M150,414 C200,411 300,402 358,410 C374,418 365,432 336,436 C282,443 214,441 176,431 C160,427 150,421 150,414 Z"/>
         <g transform="translate(4 3)">
           <path d="M133,176 C129,250 131,336 142,398 C182,409 234,410 273,401 C283,330 285,250 279,170 Z" fill="#FFF8E6" opacity=".55"/>
           <path fill="#F3B75A" fill-rule="evenodd" d="M282,206 C320,200 348,208 352,236 C358,282 354,320 341,342 C327,358 299,360 279,354 Z M284,236 C303,231 322,236 324,252 C328,282 324,306 316,320 C306,330 292,330 282,328 Z"/>
