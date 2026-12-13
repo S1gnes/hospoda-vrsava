@@ -657,20 +657,41 @@
   io.observe($('heroMug')); io.observe($('wizMug'));
   hero.render(0, .016); wiz.render(0, .016);
 
+  // phones: no noise filters on the animated mugs (they stutter), wobble by tiny shifts instead
+  const lite = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+  const jitters = [];
+  if (lite) ['heroMug', 'wizMug'].forEach(id => {
+    const svg = $(id);
+    svg.querySelectorAll('[data-boil]').forEach(g => { g.removeAttribute('data-boil'); g.removeAttribute('filter'); jitters.push(g); });
+    svg.querySelectorAll('[filter]').forEach(n => n.removeAttribute('filter'));
+  });
+  const JIT = ['translate(0 0)', 'translate(1.2 -.8) rotate(.45 210 300)', 'translate(-1 .9) rotate(-.4 210 300)'];
+
+  // nothing animates under the loader: it is hidden anyway and would only eat the phone's time
+  let paused = !!document.getElementById('beerLoader');
+  const resume = () => { paused = false; };
+  document.addEventListener('beerloader:leave', resume);
+  document.addEventListener('beerloader:done', resume);
+
   // main loop: mug animation + line boil
   let last = performance.now(), t0 = last;
   function loop(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    const t = (now - t0) / 1000;
-    if (vis.heroMug) hero.render(t, dt);
-    if (vis.wizMug) wiz.render(t, dt);
+    if (!paused) {
+      const t = (now - t0) / 1000;
+      if (vis.heroMug) hero.render(t, dt);
+      if (vis.wizMug) wiz.render(t, dt);
+    } else t0 = now;
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
   let bi = 0;
-  const boil = () => document.querySelectorAll('[data-boil]').forEach((e, k) => e.setAttribute('filter', `url(#s${(bi + k) % 3})`));
+  const boil = () => {
+    document.querySelectorAll('[data-boil]').forEach((e, k) => e.setAttribute('filter', `url(#s${(bi + k) % 3})`));
+    jitters.forEach((g, k) => g.setAttribute('transform', JIT[(bi + k) % 3]));
+  };
   boil();
-  if (!reduce) setInterval(() => { bi = (bi + 1) % 3; boil(); }, 130);
+  if (!reduce) setInterval(() => { if (paused) return; bi = (bi + 1) % 3; boil(); }, lite ? 180 : 130);
 
   /* ================= Rezervace ================= */
   const days = Array.from({ length: 14 }, (_, i) => {
