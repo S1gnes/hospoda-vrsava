@@ -657,15 +657,41 @@
   io.observe($('heroMug')); io.observe($('wizMug'));
   hero.render(0, .016); wiz.render(0, .016);
 
-  // phones: no noise filters on the animated mugs (they stutter), wobble by tiny shifts instead
+  // hand-drawn "boil" without filters: every static line gets three slightly
+  // bent copies (a smooth wave, so neighbouring points move together) and they are swapped
+  function lineBoil(scope, amp) {
+    const PH = [[0.3, 2.1], [2.6, 4.4], [4.9, 0.8]];
+    const NUM = /-?\d*\.?\d+/g;
+    const items = [];
+    scope.querySelectorAll('path[d]').forEach(p => {
+      const d = p.getAttribute('d');
+      if (!d || /[^MLCQZ\d\s,.\-]/.test(d)) return;
+      const n = d.match(NUM).map(Number);
+      const vars = PH.map(([a, b]) => { let k = 0; return d.replace(NUM, () => {
+        const i = k++, x = i % 2 ? n[i - 1] : n[i], y = i % 2 ? n[i] : n[i + 1];
+        const o = i % 2 ? amp * Math.sin(x * .05 + b) * Math.cos(y * .021 + a) : amp * Math.sin(y * .045 + a) * Math.cos(x * .018 + b);
+        return (n[i] + o).toFixed(1);
+      }); });
+      items.push({ p, vars, cur: d });
+    });
+    return idx => {
+      for (let j = items.length - 1; j >= 0; j--) {
+        const it = items[j];
+        if (it.p.getAttribute('d') !== it.cur) { items.splice(j, 1); continue; } // redrawn by the animation: leave it alone
+        it.cur = it.vars[(idx + j) % 3];
+        it.p.setAttribute('d', it.cur);
+      }
+    };
+  }
+  // phones: no noise filters on the animated mugs (they stutter), the lines wobble by swapping bent copies
   const lite = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-  const jitters = [];
+  const wobbles = [];
   if (lite) ['heroMug', 'wizMug'].forEach(id => {
     const svg = $(id);
-    svg.querySelectorAll('[data-boil]').forEach(g => { g.removeAttribute('data-boil'); g.removeAttribute('filter'); jitters.push(g); });
+    svg.querySelectorAll('[data-boil]').forEach(g => { g.removeAttribute('data-boil'); g.removeAttribute('filter'); });
     svg.querySelectorAll('[filter]').forEach(n => n.removeAttribute('filter'));
+    wobbles.push(lineBoil(svg, 2.4));
   });
-  const JIT = ['translate(0 0)', 'translate(1.2 -.8) rotate(.45 210 300)', 'translate(-1 .9) rotate(-.4 210 300)'];
 
   // nothing animates under the loader: it is hidden anyway and would only eat the phone's time
   let paused = !!document.getElementById('beerLoader');
@@ -688,7 +714,7 @@
   let bi = 0;
   const boil = () => {
     document.querySelectorAll('[data-boil]').forEach((e, k) => e.setAttribute('filter', `url(#s${(bi + k) % 3})`));
-    jitters.forEach((g, k) => g.setAttribute('transform', JIT[(bi + k) % 3]));
+    wobbles.forEach(w => w(bi));
   };
   boil();
   if (!reduce) setInterval(() => { if (paused) return; bi = (bi + 1) % 3; boil(); }, lite ? 180 : 130);

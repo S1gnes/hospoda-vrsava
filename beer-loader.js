@@ -78,15 +78,41 @@
   });
   const backOut = k => { const c = 2.2; k -= 1; return 1 + (c + 1) * k * k * k + c * k * k; };
 
+  // hand-drawn "boil" without filters: every static line gets three slightly
+  // bent copies (a smooth wave, so neighbouring points move together) and they are swapped
+  function lineBoil(scope, amp) {
+    const PH = [[0.3, 2.1], [2.6, 4.4], [4.9, 0.8]];
+    const NUM = /-?\d*\.?\d+/g;
+    const items = [];
+    scope.querySelectorAll('path[d]').forEach(p => {
+      const d = p.getAttribute('d');
+      if (!d || /[^MLCQZ\d\s,.\-]/.test(d)) return;
+      const n = d.match(NUM).map(Number);
+      const vars = PH.map(([a, b]) => { let k = 0; return d.replace(NUM, () => {
+        const i = k++, x = i % 2 ? n[i - 1] : n[i], y = i % 2 ? n[i] : n[i + 1];
+        const o = i % 2 ? amp * Math.sin(x * .05 + b) * Math.cos(y * .021 + a) : amp * Math.sin(y * .045 + a) * Math.cos(x * .018 + b);
+        return (n[i] + o).toFixed(1);
+      }); });
+      items.push({ p, vars, cur: d });
+    });
+    return idx => {
+      for (let j = items.length - 1; j >= 0; j--) {
+        const it = items[j];
+        if (it.p.getAttribute('d') !== it.cur) { items.splice(j, 1); continue; } // redrawn by the animation: leave it alone
+        it.cur = it.vars[(idx + j) % 3];
+        it.p.setAttribute('d', it.cur);
+      }
+    };
+  }
   // phones: SVG noise filters re-run on every frame there and stutter,
-  // so the wobble is done by tiny shifts of the drawing instead
+  // so the lines wobble by swapping bent copies instead
   const lite = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   if (lite) {
     root.classList.add('is-lite');
     el.boil.removeAttribute('filter');
     root.querySelectorAll('[filter]').forEach(n => n.removeAttribute('filter'));
   }
-  const JIT = ['translate(0 0)', 'translate(1.2 -.8) rotate(.45 210 300)', 'translate(-1 .9) rotate(-.4 210 300)'];
+  const wobble = lite ? lineBoil(el.boil, 2.4) : null;
 
   // no page scrolling under the loader (iOS ignores overflow:hidden on body alone)
   document.documentElement.classList.add('bl-lock');
@@ -104,7 +130,7 @@
   let boilIdx = 0;
   const boilTimer = reduce ? null : setInterval(() => {
     boilIdx = (boilIdx + 1) % 3;
-    if (lite) el.boil.setAttribute('transform', JIT[boilIdx]);
+    if (lite) wobble(boilIdx);
     else el.boil.setAttribute('filter', `url(#b${boilIdx})`);
   }, 120);
 
