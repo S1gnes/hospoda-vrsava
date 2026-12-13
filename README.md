@@ -27,7 +27,7 @@ Fonts come from Google Fonts: Amatic SC for headings, Patrick Hand for body text
 ## How it's drawn
 
 - **Wobbling lines.** On desktop, SVG noise filters bend the lines about 8 times per second, like frame-by-frame hand animation. A dry-brush filter breaks up the ink edges.
-- **On phones** those filters cause stutter, so the loader and the mugs swap between three pre-bent copies of every line instead. The look stays close and costs almost nothing. Phone mode turns on for touch screens and for windows narrower than 600 px.
+- **On phones** those filters cause stutter, so the loader and the mugs swap between three pre-bent copies of every line instead, and the dry-brush edges come from a ready-made streak mask. The look stays close and costs almost nothing. Phone mode turns on for touch screens and for windows narrower than 600 px.
 - **Scroll is locked** while the loader plays, iOS included. The page animations pause while they are hidden under it.
 - **`prefers-reduced-motion`** gets a shortened, calmer version.
 
