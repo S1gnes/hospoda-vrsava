@@ -34,7 +34,7 @@
     bubbles: $('bubbles'), swirls: $('swirls'), eyes: $('eyes'), eyeL: $('eyeL'), eyeR: $('eyeR'),
     smile: $('smile'), dripInk: $('dripInk'), dripFoam: $('dripFoam'), ticks: $('ticks'),
     outBubbles: $('outBubbles'), ob1: $('ob1'), ob2: $('ob2'),
-    handle: $('handle'), status: $('blStatus'), liters: $('blLiters')
+    status: $('blStatus'), liters: $('blLiters')
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -50,8 +50,6 @@
   ];
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  // handle colour: empty glass -> beer amber as the mug fills
-  const handleFill = p => { const k = Math.min(1, Math.max(0, p * 1.15)); const a = [0xFB, 0xF4, 0xE2], b = [0xF3, 0xB7, 0x5A]; return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',') + ')'; };
   const sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const lerp = (a, b, k) => a + (b - a) * k;
   const f1 = n => n.toFixed(1);
@@ -158,7 +156,6 @@
 
     // --- level and surface ---
     const level = lerp(BOTTOM_LEVEL, FULL_LEVEL, p);
-    el.handle.setAttribute('fill', handleFill(p));
     const slope = Math.tan(-ar) + slosh;
     const surfW = PY + (level - PY) * ca;                   // surface height in world coords
     const pouring = fin < 0 ? sm(.3, .52, t) : 1 - sm(0, .2, fin);
