@@ -828,7 +828,7 @@
     const btn = $('nextBtn');
     btn.disabled = true; btn.textContent = 'Točíme…';
     S.data = {
-      date: S.day.d.toISOString().slice(0, 10), dayLabel: S.day.long, time: S.time, people: S.people, occasion: S.occ,
+      date: `${S.day.d.getFullYear()}-${String(S.day.d.getMonth() + 1).padStart(2, '0')}-${String(S.day.d.getDate()).padStart(2, '0')}`, dayLabel: S.day.long, time: S.time, people: S.people, occasion: S.occ,
       name: form.elements.name.value.trim(), phone: '+420' + form.phone.value.replace(/[\s-]/g, '').replace(/^\+420/, ''),
       email: form.email.value.trim(), note: form.note.value.trim()
     };
